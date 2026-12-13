@@ -5,6 +5,8 @@ import { useSavedLocations } from './hooks/useSavedLocations';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
 import { isResultSaved, toSavedLocation } from './savedLocations';
 import type { SearchResult } from './search';
+import { CrashTestButton } from './components/CrashTestButton';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 export function App() {
   const { search, startSearch } = useWeatherSearch();
@@ -27,11 +29,16 @@ export function App() {
         </section>
         <section className="results-area" aria-labelledby="results-title">
           <h2 id="results-title">Results</h2>
-          <SearchResults search={search} isSaved={isSaved} onSave={handleSave} />
+          <ErrorBoundary label="Results">
+            <SearchResults search={search} isSaved={isSaved} onSave={handleSave} />
+            <CrashTestButton />
+          </ErrorBoundary>
         </section>
         <section className="saved-area" aria-labelledby="saved-title">
           <h2 id="saved-title">Saved locations</h2>
-          <SavedLocations locations={locations} dispatch={dispatch} />
+          <ErrorBoundary label="Saved locations">
+            <SavedLocations locations={locations} dispatch={dispatch} />
+          </ErrorBoundary>
         </section>
       </main>
     </div>
