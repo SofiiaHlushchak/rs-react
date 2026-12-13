@@ -1,1 +1,61 @@
 # Decision log — Weather Dashboard (Task 1)
+
+## 2026-12-13 — Architecture plan (draft)
+
+- **Did:** The student wrote a first plan after reading `docs/TASK.md`. Components: `App` (wrapped in `ErrorBoundary`), `SearchBar`, `WeatherCard`, `SavedLocations`, `ErrorBoundary`. State: `city`/`units` in `useState` in `SearchBar`; the current result, status and error in `App`; the saved list in `useReducer` + `useLocalStorage`. API calls (`geocode`, `fetchWeather`) live in `api.ts`. The search fetch and each per-item refetch run in `useEffect` with `AbortController`. Fetch errors show in a `role="alert"` message or in the item's card. Render errors go to `ErrorBoundary`. No code written yet.
+- **Options considered:** The plan structure was the student's own. The student raised two questions: where the reducer should live (`App` vs `SavedLocations`), and how to fit `tempC` with imperial units. Coach gave criteria for each and pointed to reading; no pick given.
+- **Decision & justification:** The plan is the student's. The saved list uses `useReducer`, the student's choice. A one-line justification was asked for this step. Reducer location and the `tempC`/imperial approach are still open, and the student is deciding.
+- **Concepts explained:** Lifting state to the closest common parent. Error boundaries catch errors during render, not in event handlers.
+- **TODO:** Justify `useReducer`. Decide where the reducer lives. Decide how `tempC` is stored for imperial units. Decide what triggers the search effect.
+
+## 2026-12-13 — State tool for saved locations: `useReducer`
+
+- **Did:** Decision only, no code yet.
+- **Options considered:** `useState` vs `useReducer` for the saved-locations collection plus the per-item fetch lifecycle. Criteria: keeping add/remove/refetch consistent, expressing `idle → loading → success/error` per item, unit-testing the update logic on its own. Reading: `docs/hooks.md` → Basic Hooks / Advanced Hooks.
+- **Decision & justification:** `useReducer`. Student's words: "each saved item has its own idle → loading → success/error lifecycle plus add and remove, so one pure reducer with explicit actions is easier to read and test than several useState calls."
+- **Concepts explained:** —
+- **TODO:** Write the reducer as a pure function with its own unit tests.
+
+## 2026-12-13 — Where the reducer lives: `App`
+
+- **Did:** Decision only.
+- **Options considered:** `App` vs `SavedLocations`. Criteria: which components dispatch actions and which read the list, and which component is their closest common parent. Reading: React docs, "Sharing State Between Components".
+- **Decision & justification:** `App`. Student's words: "it's the closest common parent of the Save button (search result) and the Remove/Refetch buttons and list (SavedLocations), so App passes locations and dispatch down as props."
+- **Concepts explained:** Lifting state up to the closest common parent.
+- **TODO:** —
+
+## 2026-12-13 — Storing `tempC` for imperial units
+
+- **Did:** Decision only.
+- **Options considered:** (a) always fetch °C and convert only for display; (b) fetch in the selected units and convert to °C before saving; (c) store the value in the item's own units despite the field name. Criteria: does the stored value match the `tempC` name, is it compatible with Feature 3 ("in the selected units"), where does the conversion live and can it be tested, how does refetch behave for imperial items.
+- **Decision & justification:** (b). Student's words: "fetch in the selected units to satisfy Feature 3 and convert °F to °C once in api.ts before saving, so tempC is always really Celsius, a refetch of an imperial item converts the same way, and there's one place to test."
+- **Concepts explained:** —
+- **TODO:** Unit-test the °F → °C conversion. Decide how the card displays temperature for imperial items.
+
+## 2026-12-13 — Error Boundary trigger and search-effect trigger
+
+- **Did:** Decision only.
+- **Options considered:** Where the test button sits and how a click becomes a render error. What the search effect depends on. Reading: `docs/README.md` → Error Boundary; `docs/hooks.md` → `useEffect`.
+- **Decision & justification:** The test button sits inside the boundary and sets `crash = true`. The component throws during render when `crash` is true, so the boundary catches it. The search effect depends on a `query` object (city, units, counter) that is set only on submit. Student's words: "typing doesn't send requests and searching the same city again still triggers a new fetch."
+- **Concepts explained:** Error boundaries catch render errors, not errors thrown in event handlers.
+- **TODO:** Decide how the user recovers from the fallback (retry/reset).
+
+## 2026-12-13 — Layout and `SearchBar` (Feature 2), first review
+
+- **Did:** The student wrote `src/types.ts` (`Units`, `Status`, `SavedLocation`, `UNITS`, an `isUnits` type guard), `src/components/SearchBar.tsx` (a controlled input and units select, submit via `<form>`, blank input blocked by a disabled button and an early return, labels linked with `htmlFor`/`id`), and the `App` layout with separate search and results sections. Coach review ran lint, format, type-check and tests, and found: `App` switched to a default export while `main.tsx` and `App.test.tsx` still use a named import (the type-check and the test fail); the smoke test still expects the old heading; formatting doesn't match `.oxfmtrc.json`; a lint error for `role="search"` on `<form>`; lint warnings for the TODO comment and for `handleSearch` scoping.
+- **Options considered:** The student asked three questions. Coach gave criteria only: a placeholder `console.log` vs a clean console, a disabled button alone vs an added validation message, and mapping `UNITS` vs hard-coded `<option>`s.
+- **Decision & justification:** `SearchBar` props contract — student's words: "SearchBar sends out only (city, units) on submit. The parent doesn't know about its internal state." The three questions above are still open, and the student is deciding.
+- **Concepts explained:** Named vs default exports and why the import side has to match. Lint warnings vs errors in CI.
+- **TODO:** Fix the export, test, format and lint findings. Answer the three open questions.
+
+## 2026-12-13 — `SearchBar` review fixes, validation UX, component split
+
+- **Did:** The student fixed every finding from the first review. `App` is a named export again. The heading is now "Weather Dashboard", which matches the smoke test. `role="search"` is removed. The files are formatted with `format:fix`. `handleSearch` sets a `query` state `{ city, units, requestId }`. The student also split `SearchBar` into stateless `CityField` and `UnitsSelect` after a `max-lines-per-function` warning; `SearchBar` keeps the state and the submit logic. Coach re-ran the checks: lint, format, `tsc` and tests are clean.
+- **Options considered:** For the three open questions: a placeholder `console.log` vs a clean console; a disabled button vs an inline validation message; mapping `UNITS` vs hard-coded options. For `prefer-tag-over-role`: wrap the form in `<search>` or drop the role.
+- **Decision & justification:** Student's words:
+  - `console.log`: "removed it … because pre-commit lint and CI with zero warnings would block it anyway."
+  - Validation: "kept the button enabled and show an inline role="alert" message only after an empty submit, because a disabled button can't be focused and doesn't explain why, and this way the message doesn't nag before the user tries anything and is easy to test."
+  - Options: "map over UNITS plus UNIT_LABELS, so a third unit system means editing only types.ts."
+  - `<search>`: tried it, but jsdom doesn't support it yet and React printed a stderr warning in tests. The student chose not to filter the console, dropped the wrapper, and kept the section labelled via `aria-labelledby` plus `aria-label="City search"` on the form.
+- **Concepts explained:** The student explained default vs named exports correctly in their own words: they are separate module bindings; `import { App }` got `undefined` at runtime, which caused TS2614 and React's "Element type is invalid".
+- **TODO:** Decide whether `CityField`/`UnitsSelect` get their own tests or are tested through `SearchBar`. Decide the order for the fetch step (`api.ts` first or the effect first). Nothing is committed yet.
