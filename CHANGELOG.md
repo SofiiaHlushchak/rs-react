@@ -80,3 +80,13 @@
 - Removed the `<search>` wrapper: jsdom doesn't support it and React printed a warning in tests. I didn't silence the console; the section is labelled via `aria-labelledby`, and the form has `aria-label`.
 - Testing plan: test the inputs through `SearchBar` like a user would, plus a unit test for `isUnits` to cover the branch that can't be reached from the UI.
 - API plan: write `api.ts` first, since the API defines the contract; `geocode` returns `GeoResult | null` for "not found" and throws only on network/HTTP errors.
+
+> **2026-12-13 — Note:** The section "Feature 2 follow-up — written by Sofiia" above was written by the student directly in `CHANGELOG.md`, not through the AI-maintained record. It went in with commit `111852f`. An earlier save from a stale editor tab had briefly put an old copy of the file on disk; the student fixed this, and coach checked that all coach-written entries are intact.
+
+## 2026-12-13 — API client `api.ts` (Features 3 and 6, data layer)
+
+- **Did:** The student wrote `src/api.ts`. `getJson` throws `ApiError` (with the status) when `!response.ok`. Responses are typed as `unknown` and narrowed with type guards (`isRecord`, `isGeoResult`, `parseCurrent`); an unexpected shape throws `ApiError`. `geocode(city, signal?)` returns `GeoResult | null`. `fetchWeather(lat, lon, units, signal?)` requests `temperature_unit` to match the units and converts °F → °C with `fahrenheitToCelsius`. Tests: `src/api.test.ts` (12 tests, `fetch` stubbed via `vi.stubGlobal`: the 212 °F → 100 °C case, the URL parameters, a 500, a bad shape, signal forwarding, `fetchedAt` with fake timers) and `src/types.test.ts` (the false branch of `isUnits`). Committed as `111852f`. Coach re-ran the checks: lint, format, `tsc` and 15 tests pass. `pnpm coverage` is currently below the gate (statements 73.84%, lines 78.94%) because `SearchBar` has no tests yet.
+- **Options considered:** The review questions: checking `response.ok`, typing without `any`/`as`, telling API values from computed values in tests, and passing the signal on to `fetch`.
+- **Decision & justification:** Student's words: a mocked-`fetch` test "checks my code: how I build the URL and pass the signal, how I handle ok and error statuses, how I validate and convert the data … It can't guarantee that Open-Meteo really responds like that … For that I need a manual check in pnpm dev or the live deploy. The runtime validation in api.ts makes an API change fail loudly instead of silently."
+- **Concepts explained:** `fetch` rejects only on network failure or abort, not on HTTP error statuses.
+- **TODO:** Write `SearchBar` behaviour tests (coverage gate). Next step is the search effect in `App`; the shape of its loading/error state has not been decided yet.

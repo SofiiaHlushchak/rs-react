@@ -43,8 +43,13 @@ async function getJson(url: string, signal?: AbortSignal): Promise<unknown> {
   if (!response.ok) {
     throw new ApiError(`Request failed with status ${response.status}`, response.status);
   }
-  const data: unknown = await response.json();
-  return data;
+  try {
+    const data: unknown = await response.json();
+    return data;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new ApiError('Response is not valid JSON');
+  }
 }
 
 export function fahrenheitToCelsius(fahrenheit: number): number {

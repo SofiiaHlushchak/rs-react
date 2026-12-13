@@ -79,9 +79,10 @@ describe('geocode: errors and cancellation', () => {
 
     await geocode('Kyiv', controller.signal);
 
-    expect(fetchMock).toHaveBeenCalledWith(expect.any(String), {
-      signal: controller.signal,
-    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ signal: controller.signal }),
+    );
   });
 });
 
@@ -128,8 +129,35 @@ describe('fetchWeather: metadata, errors and cancellation', () => {
 
     await fetchWeather(0, 0, 'metric', controller.signal);
 
-    expect(fetchMock).toHaveBeenCalledWith(expect.any(String), {
-      signal: controller.signal,
-    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ signal: controller.signal }),
+    );
+  });
+});
+
+describe('api: malformed responses', () => {
+  it('throws ApiError when a 200 response is not JSON', async () => {
+    fetchMock.mockResolvedValue(new Response('<html>Wi-Fi login</html>', { status: 200 }));
+    await expect(geocode('Kyiv')).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('throws ApiError when the geocoding body is not an object', async () => {
+    fetchMock.mockResolvedValue(jsonResponse('oops'));
+    await expect(geocode('Kyiv')).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('throws ApiError when `results` is not an array', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ results: 'Kyiv' }));
+    await expect(geocode('Kyiv')).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('throws ApiError when the temperature is not a number', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        current: { temperature_2m: '10', weather_code: 3 },
+      }),
+    );
+    await expect(fetchWeather(0, 0, 'metric')).rejects.toBeInstanceOf(ApiError);
   });
 });
