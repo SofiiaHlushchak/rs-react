@@ -25,14 +25,6 @@ export function toSavedLocation({ place, units, weather }: SearchResult): SavedL
   };
 }
 
-export function isResultSaved(
-  locations: readonly SavedLocation[],
-  { place, units }: SearchResult,
-): boolean {
-  const id = locationId(place.latitude, place.longitude, units);
-  return locations.some((location) => location.id === id);
-}
-
 function updateItem(
   state: readonly SavedLocation[],
   id: string,
@@ -106,4 +98,12 @@ export function parseSavedLocations(value: unknown): SavedLocation[] | null {
     .filter((candidate): candidate is SavedLocation => isSavedLocation(candidate))
     .map((item) => normalizeRestored(item))
     .filter((item, index, all) => all.findIndex((other) => other.id === item.id) === index);
+}
+
+export function isResultSaved(
+  locations: readonly SavedLocation[],
+  { place, units }: SearchResult,
+): boolean {
+  const id = locationId(place.latitude, place.longitude, units);
+  return locations.some((location) => location.id === id);
 }

@@ -1,10 +1,8 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { fetchWeather, geocode, type GeoResult } from './api';
-import type { Units, Weather } from './types';
-
+import { deferred, searchFor, weatherWith } from './test/utils';
 vi.mock('./api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./api')>()),
   geocode: vi.fn(),
@@ -16,27 +14,6 @@ const fetchWeatherMock = vi.mocked(fetchWeather);
 
 const KYIV: GeoResult = { name: 'Kyiv', latitude: 50.45, longitude: 30.52 };
 const LVIV: GeoResult = { name: 'Lviv', latitude: 49.84, longitude: 24.03 };
-
-function weatherWith(tempC: number): Weather {
-  return { tempC, code: 3, fetchedAt: 1 };
-}
-
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  const promise = new Promise<T>((res) => {
-    resolve = res;
-  });
-  return { promise, resolve };
-}
-
-async function searchFor(city: string, units: Units = 'metric') {
-  const user = userEvent.setup();
-  const cityInput = screen.getByLabelText('City');
-  await user.clear(cityInput);
-  await user.type(cityInput, city);
-  await user.selectOptions(screen.getByLabelText('Units'), units);
-  await user.click(screen.getByRole('button', { name: 'Search' }));
-}
 
 function results() {
   return within(screen.getByRole('region', { name: 'Results' }));
