@@ -89,7 +89,7 @@ function normalizeRestored(item: SavedLocation): SavedLocation {
 export function parseSavedLocations(value: unknown): SavedLocation[] | null {
   if (!Array.isArray(value)) return null;
   return value
-    .filter(isSavedLocation)
-    .map(normalizeRestored)
+    .filter((candidate): candidate is SavedLocation => isSavedLocation(candidate))
+    .map((item) => normalizeRestored(item))
     .filter((item, index, all) => all.findIndex((other) => other.id === item.id) === index);
 }
