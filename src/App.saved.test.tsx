@@ -112,8 +112,9 @@ describe('Saved locations: refetch', () => {
 
     await userEvent.setup().click(saved().getByRole('button', { name: 'Refetch Kyiv (metric)' }));
 
-    expect(await saved().findByRole('alert')).toHaveTextContent(REFETCH_ERROR_MESSAGE);
-    expect(saved().getByText('3°C')).toBeInTheDocument();
+    const kyiv = within(saved().getByRole('listitem', { name: 'Kyiv (metric)' }));
+    expect(await kyiv.findByRole('alert')).toHaveTextContent(REFETCH_ERROR_MESSAGE);
+    expect(kyiv.getByText('3°C')).toBeInTheDocument();
   });
 });
 
@@ -147,5 +148,16 @@ describe('Saved locations: removing', () => {
     expect(saved().getByText('No saved locations yet.')).toBeInTheDocument();
     expect(saved().queryByRole('alert')).not.toBeInTheDocument();
     expect(saved().queryByRole('heading', { name: 'Kyiv' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Saved locations: item without weather', () => {
+  it('shows only the name when there is no cached weather', () => {
+    preload({ ...KYIV_SAVED, status: 'idle', weather: undefined });
+    render(<App />);
+
+    const kyiv = within(saved().getByRole('listitem', { name: 'Kyiv (metric)' }));
+    expect(kyiv.getByRole('heading', { name: 'Kyiv' })).toBeInTheDocument();
+    expect(kyiv.queryByText(/°C/u)).not.toBeInTheDocument();
   });
 });

@@ -24,7 +24,7 @@ export function SavedLocationItem({ location, dispatch }: SavedLocationItemProps
   }, [status, id, latitude, longitude, units, dispatch]);
 
   return (
-    <li className="saved-item">
+    <li className="saved-item" aria-label={label}>
       {weather ? <WeatherCard name={name} units={units} weather={weather} /> : <h3>{name}</h3>}
       {status === 'loading' && <output>Updating…</output>}
       {status === 'error' && <p role="alert">{error}</p>}

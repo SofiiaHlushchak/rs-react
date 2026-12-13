@@ -154,3 +154,17 @@
   - Callbacks wrapped in arrow functions: with `.filter(fn)` "if either function ever got a second optional parameter, it would silently receive the index."
 - **Concepts explained:** `toEqual` vs `toStrictEqual` with `undefined` keys (explained by the student). The pre-commit hook blocks errors, not warnings; the student now runs `pnpm lint` and reads the output before every commit.
 - **TODO:** Review question: `restoredStatus` keeps a leftover `error` string on items normalized to `success`/`idle`, and an empty `error: ''` counts as a message. Next: wire the reducer and `useLocalStorage` into `App`, and build `SavedLocations` with per-item refetch.
+
+## 2026-12-13 — Saved-locations list, save, remove, per-item refetch (Features 4 and 5)
+
+- **Did:** `d468b5f`: `normalizeRestored` keeps `error` only when the restored status is `error`, and a blank message doesn't count as an error (2 new tests). `f0202ad`: `useSavedLocations` (`useReducer` with a lazy init from `readStorage` + `useLocalStorage`); `refetchLocation` (never throws, returns the next action, following the `runSearch` pattern); `SavedLocations` (keyed by `location.id`); `SavedLocationItem` (props: `location` + `dispatch`; the effect runs while `status === 'loading'` with an abort gate; accessible names include the units); a derived "Saved" state via `isResultSaved`; shared test helpers in `src/test/utils.ts`; `App.saved.test.tsx` (save once → "Saved", survives a remount, a stored `loading` restored without a spinner or request, refetch success/failure, remove + storage, remove mid-load). Coach re-ran the checks: lint, format, `tsc` and 64 tests in 8 files pass (the student's report said 9 files). Coverage is 100% statements/lines/functions and 98.5% branches.
+- **Options considered:** Review questions: the item's interface (callbacks vs `dispatch`, props drilling), stored vs derived "Saved" state, the list `key`, StrictMode with a per-item effect, checking removal mid-load on screen, testing persistence across a reload. Reading: React docs "Choosing the State Structure" (Avoid redundant state), "Preserving and Resetting State", `docs/hooks.md` → `useEffect`.
+- **Decision & justification:** Student's words:
+  - Leftover `error` fixed at the source: "My UI checks status === 'error', so a leftover message wouldn't be shown, but the data itself would still be contradictory."
+  - Keeping the comment in the empty `catch`: "It explains intent, not what the code does."
+  - The item gets only `location` and `dispatch`; "dispatch travels two levels … For two levels that's clearer than a Context, which would hide where actions come from. If the tree gets deeper, I'd move dispatch into a LocationsDispatchContext."
+  - Derived "Saved": "A separate flag could drift … Now removing Kyiv brings back the Save button automatically."
+  - `key = location.id`: with an index, "the cleanup would abort the other location's request … With id, removal unmounts exactly that item, and its cleanup cancels exactly its request."
+  - StrictMode: "StrictMode double-runs effects only when a component mounts, not when its state changes" — the student checked in DevTools that one Refetch sends exactly one request.
+- **Concepts explained:** —
+- **TODO:** Test the reachable branch `SavedLocationItem.tsx:28` (an item without weather shows only its name). Next: Feature 7 (Error Boundary); placement, the fallback and recovery, and logging are still open. Then deploy.
