@@ -1,23 +1,9 @@
-import { useState } from 'react';
 import { SearchBar } from './components/SearchBar';
-import type { Units } from './types';
-
-interface SearchQuery {
-  city: string;
-  units: Units;
-  requestId: number;
-}
+import { SearchResults } from './components/SearchResults';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
 
 export function App() {
-  const [query, setQuery] = useState<SearchQuery | null>(null);
-
-  function handleSearch(city: string, units: Units) {
-    setQuery((prev) => ({
-      city,
-      units,
-      requestId: (prev?.requestId ?? 0) + 1,
-    }));
-  }
+  const { search, startSearch } = useWeatherSearch();
 
   return (
     <div className="app">
@@ -28,16 +14,12 @@ export function App() {
       <main className="layout">
         <section className="search-area" aria-labelledby="search-title">
           <h2 id="search-title">Search</h2>
-          <SearchBar onSearch={handleSearch} />
+          <SearchBar onSearch={startSearch} />
         </section>
 
         <section className="results-area" aria-labelledby="results-title">
           <h2 id="results-title">Results</h2>
-          <p>
-            {query
-              ? `Last search: ${query.city} (${query.units})`
-              : 'Search for a city to see the weather.'}
-          </p>
+          <SearchResults search={search} />
         </section>
       </main>
     </div>

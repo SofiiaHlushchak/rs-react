@@ -1,9 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SearchBar, type SearchBarProps } from './SearchBar';
-
-afterEach(cleanup);
+import { render, screen } from '@testing-library/react';
 
 function setup() {
   const onSearch = vi.fn<SearchBarProps['onSearch']>();
@@ -47,9 +45,9 @@ describe('SearchBar: validation', () => {
     await user.click(submitButton);
 
     expect(onSearch).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert').textContent).toBe('Please enter a city name.');
-    expect(cityInput.getAttribute('aria-invalid')).toBe('true');
-    expect(cityInput.getAttribute('aria-describedby')).toBe('city-error');
+    expect(screen.getByRole('alert')).toHaveTextContent('Please enter a city name.');
+    expect(cityInput).toBeInvalid();
+    expect(cityInput).toHaveAttribute('aria-describedby', 'city-error');
   });
 
   it('clears the error as soon as the user types', async () => {
@@ -58,7 +56,7 @@ describe('SearchBar: validation', () => {
     await user.click(submitButton);
     await user.type(cityInput, 'K');
 
-    expect(screen.queryByRole('alert')).toBeNull();
-    expect(cityInput.getAttribute('aria-invalid')).toBe('false');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(cityInput).toBeValid();
   });
 });
