@@ -1,5 +1,6 @@
+import { isSavedLocation } from './guards';
 import type { SearchResult } from './search';
-import type { SavedLocation, Units, Weather } from './types';
+import type { SavedLocation, Status, Units, Weather } from './types';
 
 export type LocationsAction =
   | { type: 'added'; location: SavedLocation }
@@ -69,4 +70,26 @@ export function locationsReducer(
         item.status === 'loading' ? { ...item, status: 'error', error: action.message } : item,
       );
   }
+}
+
+function restoredStatus({ status, weather, error }: SavedLocation): Status {
+  if (status === 'error' && error !== undefined) return 'error';
+  if (status === 'idle') return 'idle';
+  return weather === undefined ? 'idle' : 'success';
+}
+
+function normalizeRestored(item: SavedLocation): SavedLocation {
+  return {
+    ...item,
+    id: locationId(item.latitude, item.longitude, item.units),
+    status: restoredStatus(item),
+  };
+}
+
+export function parseSavedLocations(value: unknown): SavedLocation[] | null {
+  if (!Array.isArray(value)) return null;
+  return value
+    .filter(isSavedLocation)
+    .map(normalizeRestored)
+    .filter((item, index, all) => all.findIndex((other) => other.id === item.id) === index);
 }
