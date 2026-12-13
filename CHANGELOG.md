@@ -59,3 +59,24 @@
   - `<search>`: tried it, but jsdom doesn't support it yet and React printed a stderr warning in tests. The student chose not to filter the console, dropped the wrapper, and kept the section labelled via `aria-labelledby` plus `aria-label="City search"` on the form.
 - **Concepts explained:** The student explained default vs named exports correctly in their own words: they are separate module bindings; `import { App }` got `undefined` at runtime, which caused TS2614 and React's "Element type is invalid".
 - **TODO:** Decide whether `CityField`/`UnitsSelect` get their own tests or are tested through `SearchBar`. Decide the order for the fetch step (`api.ts` first or the effect first). Nothing is committed yet.
+
+## 2026-12-13 — Feature 2 committed; test approach for subcomponents; API layer before the effect
+
+- **Did:** The student committed Feature 2 as `26e33d2` ("feat: add search bar with controlled city input and units selector"). Pre-commit lint and format passed. No new code in this step; three decisions made.
+- **Options considered:**
+  - Testing `CityField`/`UnitsSelect` on their own vs through `SearchBar`. Criteria: what the user sees, which tests break on refactor, logic the UI can't reach, coverage. Reading: RTL guiding principles (`docs/README.md`).
+  - Writing `api.ts` first vs the effect first with a mock. Criteria: who defines the data contract, testability without React, speed of feedback, where the `AbortSignal` goes. Reading: Open-Meteo Geocoding and Forecast docs, `docs/hooks.md` → `useEffect`.
+  - "City not found" as a thrown error vs a returned value.
+- **Decision & justification:** Student's words:
+  - Subcomponent tests: "test them through SearchBar the way a user does … because users see one search form and these tests won't break if I merge the components back." The false branch of `isUnits` gets a small unit test.
+  - Order: "api.ts first, because the API defines the data contract." Plan: `geocode(city, signal)` and `fetchWeather(lat, lon, units, signal)` both take an `AbortSignal`; the °F → °C conversion is unit-tested with a mocked `fetch`; the effect comes next, with `api.ts` mocked.
+  - Not found: `geocode` returns `null`, "because 'not found' is a normal outcome and not an exception". It throws only on network/HTTP errors. In the effect, `null` → "City "X" not found."; an aborted request is ignored; any other error → "Couldn't load the weather. Check your connection and try again." The `GeoResult | null` return type makes TypeScript force the not-found case to be handled.
+- **Concepts explained:** —
+- **TODO:** Write `api.ts` and its tests. The student said they saved their own `CHANGELOG.md` entry, but it is not in the file or in commit `26e33d2`; the student was told.
+
+### Feature 2 follow-up — written by Sofiia
+
+- Split `SearchBar` into `CityField` and `UnitsSelect` because of the `max-lines-per-function` rule; `SearchBar` keeps only the state and submit logic.
+- Removed the `<search>` wrapper: jsdom doesn't support it and React printed a warning in tests. I didn't silence the console; the section is labelled via `aria-labelledby`, and the form has `aria-label`.
+- Testing plan: test the inputs through `SearchBar` like a user would, plus a unit test for `isUnits` to cover the branch that can't be reached from the UI.
+- API plan: write `api.ts` first, since the API defines the contract; `geocode` returns `GeoResult | null` for "not found" and throws only on network/HTTP errors.
