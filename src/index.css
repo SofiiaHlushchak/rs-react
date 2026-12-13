@@ -1,0 +1,195 @@
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  line-height: 1.5;
+  color: #1f2933;
+  background: #f5f7fa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+h1 {
+  margin: 0 0 24px;
+  font-size: 2rem;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+h3 {
+  margin: 0;
+}
+
+/* Layout: search on top, results and saved side by side on wide screens */
+.layout {
+  display: grid;
+  gap: 16px;
+  grid-template-areas:
+    'search'
+    'results'
+    'saved';
+}
+
+@media (min-width: 768px) {
+  .layout {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'search search'
+      'results saved';
+  }
+}
+
+.search-area {
+  grid-area: search;
+}
+
+.results-area {
+  grid-area: results;
+}
+
+.saved-area {
+  grid-area: saved;
+}
+
+.layout > section {
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e4e7eb;
+  border-radius: 12px;
+}
+
+/* Search bar: city, units and button in one row */
+.search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.search-bar .field:first-child {
+  flex: 1 1 220px;
+}
+
+.search-bar > button {
+  margin-top: calc(1.5em + 4px);
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 8px 12px;
+  border: 1px solid #cbd2d9;
+  border-radius: 8px;
+}
+
+button {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+button:disabled {
+  background: #9aa5b1;
+  border-color: #9aa5b1;
+  cursor: default;
+}
+
+input[aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+[role='alert'] {
+  margin: 8px 0;
+  color: #b91c1c;
+}
+
+output {
+  display: block;
+  margin: 8px 0;
+  color: #52606d;
+}
+
+/* Weather card */
+.weather-card {
+  margin-bottom: 12px;
+}
+
+.weather-card__temp {
+  margin: 4px 0;
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+/* Saved list */
+.saved-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e4e7eb;
+  border-radius: 8px;
+}
+
+.saved-item > .weather-card,
+.saved-item > h3,
+.saved-item > output,
+.saved-item > [role='alert'] {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+/* Error Boundary fallback */
+.error-fallback {
+  padding: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+}
+
+.button-secondary {
+  color: #b91c1c;
+  background: #fff;
+  border-color: #fecaca;
+}
+
+.button-secondary:hover:not(:disabled) {
+  background: #fef2f2;
+}

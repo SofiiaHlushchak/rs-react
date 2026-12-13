@@ -1,20 +1,46 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
+import { SavedLocations } from './components/SavedLocations';
+import { SearchBar } from './components/SearchBar';
+import { SearchResults } from './components/SearchResults';
+import { useSavedLocations } from './hooks/useSavedLocations';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
+import { isResultSaved, toSavedLocation } from './savedLocations';
+import type { SearchResult } from './search';
+import { CrashTestButton } from './components/CrashTestButton';
+import { ErrorBoundary } from './components/ErrorBoundary';
+
 export function App() {
+  const { search, startSearch } = useWeatherSearch();
+  const { locations, dispatch } = useSavedLocations();
+  const isSaved = search.status === 'success' && isResultSaved(locations, search.result);
+
+  function handleSave(result: SearchResult) {
+    dispatch({ type: 'added', location: toSavedLocation(result) });
+  }
+
   return (
-    <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
-    </main>
+    <div className="app">
+      <header>
+        <h1>Weather Dashboard</h1>
+      </header>
+      <main className="layout">
+        <section className="search-area" aria-labelledby="search-title">
+          <h2 id="search-title">Search</h2>
+          <SearchBar onSearch={startSearch} />
+        </section>
+        <section className="results-area" aria-labelledby="results-title">
+          <h2 id="results-title">Results</h2>
+          <ErrorBoundary label="Results">
+            <SearchResults search={search} isSaved={isSaved} onSave={handleSave} />
+            <CrashTestButton />
+          </ErrorBoundary>
+        </section>
+        <section className="saved-area" aria-labelledby="saved-title">
+          <h2 id="saved-title">Saved locations</h2>
+          <ErrorBoundary label="Saved locations">
+            <SavedLocations locations={locations} dispatch={dispatch} />
+          </ErrorBoundary>
+        </section>
+      </main>
+    </div>
   );
 }
