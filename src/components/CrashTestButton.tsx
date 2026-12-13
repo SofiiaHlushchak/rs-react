@@ -8,7 +8,7 @@ export function CrashTestButton() {
   }
 
   return (
-    <button type="button" onClick={() => setShouldCrash(true)}>
+    <button type="button" className="button-secondary" onClick={() => setShouldCrash(true)}>
       Trigger test error
     </button>
   );
