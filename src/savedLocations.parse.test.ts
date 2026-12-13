@@ -72,3 +72,20 @@ describe('parseSavedLocations: ids', () => {
     expect(result?.[0]?.name).toBe('Kyiv');
   });
 });
+
+describe('parseSavedLocations: error field', () => {
+  it('drops a leftover error from a non-error item', () => {
+    const [item] = parseSavedLocations([stored({ status: 'success', error: 'Offline' })]) ?? [];
+    expect(item?.status).toBe('success');
+    expect(item?.error).toBeUndefined();
+  });
+
+  it('does not treat an empty or blank message as an error', () => {
+    const result = parseSavedLocations([
+      stored({ status: 'error', error: '' }),
+      stored({ status: 'error', error: '   ', units: 'imperial' }),
+    ]);
+    expect(result?.map((item) => item.status)).toEqual(['success', 'success']);
+    expect(result?.every((item) => item.error === undefined)).toBe(true);
+  });
+});

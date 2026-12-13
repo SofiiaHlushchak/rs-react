@@ -25,6 +25,14 @@ export function toSavedLocation({ place, units, weather }: SearchResult): SavedL
   };
 }
 
+export function isResultSaved(
+  locations: readonly SavedLocation[],
+  { place, units }: SearchResult,
+): boolean {
+  const id = locationId(place.latitude, place.longitude, units);
+  return locations.some((location) => location.id === id);
+}
+
 function updateItem(
   state: readonly SavedLocation[],
   id: string,
@@ -72,17 +80,23 @@ export function locationsReducer(
   }
 }
 
+function hasMessage(error: string | undefined): error is string {
+  return error !== undefined && error.trim() !== '';
+}
+
 function restoredStatus({ status, weather, error }: SavedLocation): Status {
-  if (status === 'error' && error !== undefined) return 'error';
+  if (status === 'error' && hasMessage(error)) return 'error';
   if (status === 'idle') return 'idle';
   return weather === undefined ? 'idle' : 'success';
 }
 
 function normalizeRestored(item: SavedLocation): SavedLocation {
+  const status = restoredStatus(item);
   return {
     ...item,
     id: locationId(item.latitude, item.longitude, item.units),
-    status: restoredStatus(item),
+    status,
+    error: status === 'error' ? item.error : undefined,
   };
 }
 
