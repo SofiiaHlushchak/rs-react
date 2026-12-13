@@ -121,3 +121,21 @@ describe('locationsReducer: ignored actions', () => {
     expect(locationsReducer(state, { type: 'refetchStarted', id: 'nope' })).toBe(state);
   });
 });
+
+it('updates only the targeted item and keeps the others by reference', () => {
+  const lviv = item({
+    id: '49.84,24.03,metric',
+    name: 'Lviv',
+    latitude: 49.84,
+    longitude: 24.03,
+  });
+  const state = stateOf(item(), lviv);
+
+  const next = locationsReducer(state, {
+    type: 'refetchStarted',
+    id: item().id,
+  });
+
+  expect(next[0]?.status).toBe('loading');
+  expect(next[1]).toBe(lviv);
+});
