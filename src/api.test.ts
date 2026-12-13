@@ -48,6 +48,21 @@ describe('geocode: results', () => {
     expect(requestedUrl().searchParams.get('name')).toBe('Kyiv');
   });
 
+  describe('api: cancellation while reading the body', () => {
+    it('rethrows the original abort error instead of ApiError', async () => {
+      const controller = new AbortController();
+      const abortError = new DOMException('Aborted', 'AbortError');
+      const response = jsonResponse({ results: [] });
+      vi.spyOn(response, 'json').mockImplementation(() => {
+        controller.abort();
+        return Promise.reject(abortError);
+      });
+      fetchMock.mockResolvedValue(response);
+
+      await expect(geocode('Kyiv', controller.signal)).rejects.toBe(abortError);
+    });
+  });
+
   it('returns null when the API has no results', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ generationtime_ms: 0.5 }));
     await expect(geocode('Xyzzy')).resolves.toBeNull();
