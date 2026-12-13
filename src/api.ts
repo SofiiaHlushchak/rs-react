@@ -1,15 +1,9 @@
-import type { Units } from './types';
+import type { Units, Weather } from './types';
 
 export interface GeoResult {
   name: string;
   latitude: number;
   longitude: number;
-}
-
-export interface Weather {
-  tempC: number;
-  code: number;
-  fetchedAt: number;
 }
 
 export class ApiError extends Error {

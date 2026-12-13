@@ -1,9 +1,9 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchWeather, geocode, type GeoResult, type Weather } from './api';
 import { App } from './App';
-import type { Units } from './types';
+import { fetchWeather, geocode, type GeoResult } from './api';
+import type { Units, Weather } from './types';
 
 vi.mock('./api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./api')>()),

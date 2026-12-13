@@ -1,7 +1,5 @@
 import type { SearchResult } from './search';
-import type { SavedLocation, Units } from './types';
-
-type Weather = NonNullable<SavedLocation['weather']>;
+import type { SavedLocation, Units, Weather } from './types';
 
 export type LocationsAction =
   | { type: 'added'; location: SavedLocation }
@@ -27,10 +25,10 @@ export function toSavedLocation({ place, units, weather }: SearchResult): SavedL
 }
 
 function updateItem(
-  state: SavedLocation[],
+  state: readonly SavedLocation[],
   id: string,
   update: (item: SavedLocation) => SavedLocation,
-): SavedLocation[] {
+): readonly SavedLocation[] {
   const target = state.find((item) => item.id === id);
   if (target === undefined) return state;
   const next = update(target);
@@ -38,7 +36,10 @@ function updateItem(
   return state.map((item) => (item === target ? next : item));
 }
 
-export function locationsReducer(state: SavedLocation[], action: LocationsAction): SavedLocation[] {
+export function locationsReducer(
+  state: readonly SavedLocation[],
+  action: LocationsAction,
+): readonly SavedLocation[] {
   switch (action.type) {
     case 'added':
       return state.some((item) => item.id === action.location.id)

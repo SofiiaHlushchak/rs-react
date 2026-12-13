@@ -18,8 +18,8 @@ function item(overrides: Partial<SavedLocation> = {}): SavedLocation {
   });
 }
 
-function stateOf(...items: SavedLocation[]): SavedLocation[] {
-  return Object.freeze(items) as SavedLocation[];
+function stateOf(...items: SavedLocation[]): readonly SavedLocation[] {
+  return Object.freeze(items);
 }
 
 describe('toSavedLocation', () => {
@@ -122,20 +122,22 @@ describe('locationsReducer: ignored actions', () => {
   });
 });
 
-it('updates only the targeted item and keeps the others by reference', () => {
-  const lviv = item({
-    id: '49.84,24.03,metric',
-    name: 'Lviv',
-    latitude: 49.84,
-    longitude: 24.03,
-  });
-  const state = stateOf(item(), lviv);
+describe('locationsReducer: other items', () => {
+  it('updates only the targeted item and keeps the others by reference', () => {
+    const lviv = item({
+      id: '49.84,24.03,metric',
+      name: 'Lviv',
+      latitude: 49.84,
+      longitude: 24.03,
+    });
+    const state = stateOf(item(), lviv);
 
-  const next = locationsReducer(state, {
-    type: 'refetchStarted',
-    id: item().id,
-  });
+    const next = locationsReducer(state, {
+      type: 'refetchStarted',
+      id: item().id,
+    });
 
-  expect(next[0]?.status).toBe('loading');
-  expect(next[1]).toBe(lviv);
+    expect(next[0]?.status).toBe('loading');
+    expect(next[1]).toBe(lviv);
+  });
 });

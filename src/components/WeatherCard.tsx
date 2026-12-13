@@ -1,6 +1,5 @@
-import type { Weather } from '../api';
 import { formatTemperature } from '../format';
-import type { Units } from '../types';
+import type { Units, Weather } from '../types';
 
 export interface WeatherCardProps {
   name: string;

@@ -1,5 +1,5 @@
-import { fetchWeather, geocode, type GeoResult, type Weather } from './api';
-import type { Units } from './types';
+import { fetchWeather, geocode, type GeoResult } from './api';
+import type { Units, Weather } from './types';
 
 export interface SearchResult {
   place: GeoResult;
